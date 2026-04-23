@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Optibus Data Reporting Work Plan - From Chaos to Clarity, Chapter 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Optibus Brand Palette from Brand Book 2022 */
+  :root {
+    --brand-indigo:   #271066;
+    --brand-indigo-2: #2D1DA3;
+    --brand-royal:    #396DFF;
+    --brand-blue:     #00AAFF;
+    --brand-sky:      #55CFFF;
+    --brand-orange:   #FFA015;
+    --brand-magenta:  #FF2C95;
+
+    --bg:             #FAFAFB;
+    --bg-panel:       #FFFFFF;
+    --bg-deep:        #0C0528;
+    --bg-navy:        #12083A;
+
+    --ink:            #0E0830;
+    --ink-body:       #2A2649;
+    --ink-soft:       #5A5780;
+    --ink-muted:      #8E8BAD;
+    --ink-inverse:    #F5F3FF;
+
+    --line:           #E6E4F0;
+    --line-strong:    #CFCBE3;
+
+    --font: 'Poppins', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink-body);
+    font-family: var(--font);
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(57, 109, 255, 0.04), transparent 42%),
+      radial-gradient(circle at 85% 92%, rgba(255, 44, 149, 0.035), transparent 42%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Navigation rail */
+  .navrail {
+    position: fixed;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 50;
+  }
+  .navrail a {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    transition: all 0.2s;
+    display: block;
+    position: relative;
+  }
+  .navrail a:hover, .navrail a.active {
+    background: var(--brand-indigo);
+    transform: scale(1.4);
+  }
+  .navrail a::after {
+    content: attr(data-label);
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: white;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(39, 16, 102, 0.08);
+  }
+  .navrail a:hover::after { opacity: 1; }
+
+  /* Slide base */
+  .slide {
+    min-height: 100vh;
+    padding: 100px 120px 80px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .slide-header {
+    position: absolute;
+    top: 36px;
+    left: 120px;
+    right: 120px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .slide-header .slide-number {
+    color: var(--brand-indigo);
+    font-weight: 700;
+  }
+  .slide-header .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-family: var(--font);
+    letter-spacing: 0.1em;
+    font-size: 10px;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brand-indigo);
+  }
+
+  /* Typography */
+  h1 {
+    font-weight: 600;
+    font-size: clamp(48px, 6.5vw, 80px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  h1 em {
+    font-style: normal;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--brand-indigo), var(--brand-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h2 {
+    font-weight: 600;
+    font-size: clamp(32px, 3.6vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  h2 .section-tag {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--brand-indigo);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  h3 {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  h4 {
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-indigo);
+    margin-bottom: 14px;
+  }
+  p {
+    font-size: 15px;
+    color: var(--ink-body);
+    margin-bottom: 12px;
+    max-width: 66ch;
+    font-weight: 400;
+  }
+  p.lede {
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 1.5;
+    max-width: 62ch;
+    font-weight: 400;
+  }
+  strong { color: var(--ink); font-weight: 600; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(39, 16, 102, 0.06);
+    padding: 2px 7px;
+    border-radius: 3px;
+    color: var(--brand-indigo);
+    border: 1px solid rgba(39, 16, 102, 0.12);
+    font-weight: 500;
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-indigo-2) 55%, var(--brand-royal) 100%);
+    color: var(--ink-inverse);
+    padding: 110px 120px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    top: -30%;
+    right: -10%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, var(--brand-magenta) 0%, transparent 65%);
+    opacity: 0.22;
+    filter: blur(20px);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    bottom: -20%;
+    left: -8%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--brand-blue) 0%, transparent 65%);
+    opacity: 0.25;
+    filter: blur(30px);
+    pointer-events: none;
+  }
+  .cover > * { position: relative; z-index: 2; }
+  .cover .slide-header { color: rgba(245, 243, 255, 0.6); }
+  .cover .slide-header .slide-number { color: var(--brand-sky); }
+  .cover .slide-header .brand-mark { color: rgba(245, 243, 255, 0.8); }
+  .cover .brand-dot { background: var(--brand-magenta); }
+  .cover h1 { color: var(--ink-inverse); max-width: 1100px; margin-bottom: 32px; font-weight: 700; }
+  .cover h1 em {
+    background: linear-gradient(90deg, var(--brand-sky), var(--brand-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--brand-sky);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cover-eyebrow::before {
+    content: "";
+    width: 44px;
+    height: 2px;
+    background: var(--brand-magenta);
+  }
+  .cover .lede { color: rgba(245, 243, 255, 0.88); max-width: 680px; }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 56px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(245, 243, 255, 0.2);
+    max-width: 1100px;
+  }
+  .cover-meta-item .label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--brand-sky);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 8px;
+  }
+  .cover-meta-item .val {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink-inverse);
+    line-height: 1.4;
+  }
+
+  /* Grid layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .grid-2-wide { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: start; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 24px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(39, 16, 102, 0.04);
+  }
+  .card.indigo  { border-top: 3px solid var(--brand-indigo); }
+  .card.blue    { border-top: 3px solid var(--brand-blue); }
+  .card.royal   { border-top: 3px solid var(--brand-royal); }
+  .card.orange  { border-top: 3px solid var(--brand-orange); }
+  .card.magenta { border-top: 3px solid var(--brand-magenta); }
+
+  .stat-big {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--brand-indigo);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 10px;
+  }
+
+  /* Function hero — smaller, tighter */
+  .function-hero {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    margin-bottom: 32px;
+    align-items: center;
+  }
+  .function-marker {
+    width: 180px;
+    height: 180px;
+    background: linear-gradient(135deg, var(--brand-indigo), var(--brand-indigo-2));
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 16px 40px -15px rgba(39, 16, 102, 0.4);
+  }
+  .function-marker::before {
+    content: "";
+    position: absolute;
+    top: -30%;
+    right: -30%;
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, var(--brand-blue) 0%, transparent 70%);
+    opacity: 0.6;
+  }
+  .function-marker::after {
+    content: "";
+    position: absolute;
+    bottom: -20%;
+    left: -20%;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, var(--brand-magenta) 0%, transparent 70%);
+    opacity: 0.5;
+  }
+  .function-marker .num {
+    font-size: 96px;
+    font-weight: 700;
+    color: var(--ink-inverse);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    position: relative;
+    z-index: 2;
+  }
+  .function-title .section-tag {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--brand-indigo);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .function-title h2 { margin-bottom: 10px; }
+  .function-title p { font-size: 14px; color: var(--ink-soft); margin: 0; }
+
+  /* Action items - tight bulleted */
+  .actions {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 32px;
+  }
+  .actions li {
+    padding: 12px 0 12px 24px;
+    position: relative;
+    font-size: 13.5px;
+    color: var(--ink-body);
+    line-height: 1.45;
+    border-bottom: 1px solid var(--line);
+  }
+  .actions li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 19px;
+    width: 14px;
+    height: 2px;
+    background: var(--brand-orange);
+  }
+  .actions li strong { color: var(--ink); font-weight: 600; }
+
+  /* Principle compact */
+  .principle-compact {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .principle-compact .num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--brand-magenta);
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .principle-compact h4 {
+    font-size: 15px;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.005em;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .principle-compact p { font-size: 13px; margin: 0; color: var(--ink-soft); }
+
+  /* ============================================================
+     THOUGHTSPOT LIVEBOARD MOCKUP
+     Matches Solution Architect Monitor Board style:
+     light bg, filter chips, rounded tile cards, stacked bar charts
+     ============================================================ */
+  .ts-mockup {
+    background: #F5F6FA;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 8px 24px -12px rgba(39, 16, 102, 0.18);
+    overflow: hidden;
+  }
+  .ts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(39, 16, 102, 0.08);
+    margin-bottom: 12px;
+  }
+  .ts-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ts-title .check {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--brand-royal);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .ts-title .name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ts-title .star { color: var(--ink-muted); font-size: 11px; }
+  .ts-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ts-chip {
+    font-size: 10px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px 10px;
+    color: var(--ink-body);
+    font-weight: 500;
+  }
+  .ts-chip b { color: var(--ink); font-weight: 600; }
+  .ts-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ts-tile {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    min-height: 150px;
+  }
+  .ts-tile .tile-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .ts-tile .tile-sub {
+    font-size: 9px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+  }
+
+  /* Stacked bar chart */
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 100px;
+    padding-top: 8px;
+  }
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .bar-group .label {
+    font-size: 9px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .bar-group .total {
+    font-size: 10px;
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .bar-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-stack div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  /* KPI tile (TS style) */
+  .ts-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .ts-kpi {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+  }
+  .ts-kpi .lbl { font-size: 9px; color: var(--ink-muted); font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em;}
+  .ts-kpi .val { font-size: 20px; font-weight: 700; color: var(--brand-indigo); line-height: 1; }
+  .ts-kpi .delta { font-size: 9px; color: var(--brand-royal); font-weight: 600; margin-top: 3px; }
+
+  /* Donut (simplified) */
+  .donut {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--brand-indigo) 0 60%,
+      var(--brand-royal) 60% 80%,
+      var(--brand-magenta) 80% 100%
+    );
+    position: relative;
+    margin: 6px auto 0;
+  }
+  .donut::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    background: white;
+    border-radius: 50%;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-indigo);
+    line-height: 1;
+  }
+  .donut-center small { font-size: 8px; color: var(--ink-muted); font-weight: 500; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 9px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 6px; color: var(--ink-body); }
+  .legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ============================================================
+     OPTIBUS INTELLIGENCE ENGINE MOCKUP
+     Dark navy bg, cyan accents, chat interface style
+     ============================================================ */
+  .oie-mockup {
+    background: var(--bg-deep);
+    border: 1px solid rgba(245, 243, 255, 0.08);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--ink-inverse);
+    box-shadow: 0 12px 30px -15px rgba(12, 5, 40, 0.5);
+    position: relative;
+    overflow: hidden;
+  }
+  .oie-mockup::before {
+    content: "";
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, var(--brand-magenta) 0%, transparent 70%);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .oie-logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--brand-magenta), var(--brand-orange) 35%, var(--brand-blue) 75%, var(--brand-royal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+  .oie-greeting {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink-inverse);
+    margin-bottom: 2px;
+  }
+  .oie-welcome {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--brand-sky);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .oie-input {
+    background: #1A0F50;
+    border: 1px solid rgba(85, 207, 255, 0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .oie-input .placeholder {
+    font-size: 12px;
+    color: rgba(245, 243, 255, 0.4);
+    margin-bottom: 10px;
+  }
+  .oie-input .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .oie-agent-chip {
+    font-size: 10px;
+    background: rgba(85, 207, 255, 0.1);
+    border: 1px solid rgba(85, 207, 255, 0.25);
+    border-radius: 12px;
+    padding: 3px 10px;
+    color: var(--brand-sky);
+    font-weight: 500;
+  }
+  .oie-thinking {
+    font-size: 10px;
+    color: rgba(245, 243, 255, 0.5);
+    font-weight: 500;
+  }
+  .oie-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .oie-suggest {
+    font-size: 11px;
+    color: rgba(245, 243, 255, 0.75);
+    padding: 7px 10px;
+    border-top: 1px solid rgba(245, 243, 255, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .oie-suggest::before {
+    content: "";
+    width: 10px; height: 10px;
+    border: 1.5px solid rgba(85, 207, 255, 0.5);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+    margin-top: 30px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-panel);
+  }
+  .timeline-col {
+    padding: 20px 16px;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .timeline-col:last-child { border-right: none; }
+  .timeline-col::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .timeline-col:nth-child(1)::before { background: var(--brand-indigo); }
+  .timeline-col:nth-child(2)::before { background: var(--brand-royal); }
+  .timeline-col:nth-child(3)::before { background: var(--brand-blue); }
+  .timeline-col:nth-child(4)::before { background: var(--brand-sky); }
+  .timeline-col:nth-child(5)::before { background: var(--brand-orange); }
+  .timeline-col:nth-child(6)::before { background: var(--brand-magenta); }
+  .timeline-col .week {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--brand-indigo);
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .timeline-col h4 {
+    font-size: 13px;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.005em;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .timeline-col ul { list-style: none; }
+  .timeline-col ul li {
+    font-size: 11.5px;
+    color: var(--ink-body);
+    padding: 4px 0;
+    line-height: 1.4;
+  }
+
+  /* Enablement tier */
+  .tier {
+    display: grid;
+    grid-template-columns: 100px 1fr 220px;
+    gap: 28px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .tier:last-child { border-bottom: none; }
+  .tier-tag {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .tier-tag.c   { color: var(--brand-indigo); }
+  .tier-tag.tl  { color: var(--brand-royal); }
+  .tier-tag.eu  { color: var(--brand-magenta); }
+  .tier-tag small {
+    display: block;
+    font-size: 9px;
+    color: var(--ink-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .tier h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .tier p { font-size: 13px; margin: 0; color: var(--ink-body); }
+  .tier .meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .tier .meta strong { color: var(--brand-indigo); font-weight: 600; }
+
+  /* KPI tiles */
+  .kpi-dash {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .kpi-tile {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 6px;
+    border-left: 3px solid var(--brand-royal);
+  }
+  .kpi-tile:nth-child(3n+2) { border-left-color: var(--brand-blue); }
+  .kpi-tile:nth-child(3n)   { border-left-color: var(--brand-magenta); }
+  .kpi-tile .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+  .kpi-tile .kpi-value {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -0.025em;
+  }
+  .kpi-tile .kpi-value.good { color: var(--brand-indigo); }
+  .kpi-tile .kpi-value.warn { color: var(--brand-orange); }
+  .kpi-tile .kpi-sub { font-size: 11px; color: var(--ink-soft); line-height: 1.4; }
+
+  /* Risk cards compact */
+  .risk-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .risk-card.orange { border-left: 3px solid var(--brand-orange); }
+  .risk-card.magenta { border-left: 3px solid var(--brand-magenta); }
+  .risk-card h4 {
+    font-size: 14px;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .risk-card p.risk { font-size: 12.5px; margin-bottom: 8px; color: var(--ink-body); }
+  .risk-card p.mit { font-size: 12px; margin: 0; color: var(--brand-indigo); }
+  .risk-card p.mit strong { color: var(--brand-indigo); }
+  .risk-card.magenta p.mit, .risk-card.magenta p.mit strong { color: var(--brand-magenta); }
+
+  /* Brand ribbon */
+  .brand-ribbon {
+    display: flex;
+    height: 5px;
+    margin-top: 40px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .brand-ribbon span { flex: 1; }
+  .brand-ribbon .r1 { background: var(--brand-indigo); }
+  .brand-ribbon .r2 { background: var(--brand-indigo-2); }
+  .brand-ribbon .r3 { background: var(--brand-royal); }
+  .brand-ribbon .r4 { background: var(--brand-blue); }
+  .brand-ribbon .r5 { background: var(--brand-sky); }
+  .brand-ribbon .r6 { background: var(--brand-orange); }
+  .brand-ribbon .r7 { background: var(--brand-magenta); }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--brand-indigo);
+    background: rgba(39, 16, 102, 0.08);
+    border: 1px solid rgba(39, 16, 102, 0.15);
+    padding: 3px 9px;
+    border-radius: 3px;
+    margin-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .badge.blue    { color: var(--brand-royal); background: rgba(57, 109, 255, 0.08); border-color: rgba(57, 109, 255, 0.2); }
+  .badge.magenta { color: var(--brand-magenta); background: rgba(255, 44, 149, 0.08); border-color: rgba(255, 44, 149, 0.2); }
+
+  /* Agent cards */
+  .agent-card {
+    background: linear-gradient(145deg, var(--bg-deep) 0%, var(--brand-indigo) 100%);
+    border: 1px solid rgba(245, 243, 255, 0.08);
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    color: var(--ink-inverse);
+  }
+  .agent-card::after {
+    content: "";
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, var(--brand-magenta) 0%, transparent 70%);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .agent-card .agent-name {
+    font-size: 10px;
+    color: var(--brand-sky);
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    margin-bottom: 8px;
+    position: relative; z-index: 2;
+  }
+  .agent-card h4 {
+    color: var(--ink-inverse);
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    font-weight: 600;
+    position: relative; z-index: 2;
+  }
+  .agent-card p {
+    color: rgba(245, 243, 255, 0.75);
+    font-size: 12px;
+    position: relative; z-index: 2;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Closing */
+  .closing h1 { font-size: clamp(40px, 4.5vw, 62px); max-width: 1050px; font-weight: 700; }
+  .closing .help {
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--brand-indigo), var(--brand-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  @media print {
+    .slide { page-break-after: always; min-height: 100vh; }
+    .navrail { display: none; }
+    body::before { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .slide, .cover { padding: 80px 28px 60px; }
+    .slide-header { left: 28px; right: 28px; }
+    .grid-2, .grid-2-wide, .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 24px; }
+    .function-hero { grid-template-columns: 1fr; gap: 24px; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+    .timeline { grid-template-columns: 1fr; }
+    .kpi-dash { grid-template-columns: 1fr 1fr; }
+    .tier { grid-template-columns: 1fr; gap: 12px; }
+    .actions { grid-template-columns: 1fr; }
+    .navrail { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navrail" aria-label="Slide navigation">
+  <a href="#cover" data-label="Cover"></a>
+  <a href="#context" data-label="Context"></a>
+  <a href="#principles" data-label="Principles"></a>
+  <a href="#metrics" data-label="Metrics Truth"></a>
+  <a href="#revops" data-label="Sales & RevOps"></a>
+  <a href="#finance" data-label="Finance"></a>
+  <a href="#cs" data-label="Customer Success"></a>
+  <a href="#support" data-label="Support"></a>
+  <a href="#product" data-label="Product"></a>
+  <a href="#rd" data-label="R&D"></a>
+  <a href="#agents" data-label="AI Agents"></a>
+  <a href="#enablement" data-label="Enablement"></a>
+  <a href="#timeline" data-label="Timeline"></a>
+  <a href="#kpis" data-label="Success KPIs"></a>
+  <a href="#risks" data-label="Risks"></a>
+  <a href="#close" data-label="Ask"></a>
+</nav>
+
+<!-- ============ 01 COVER ============ -->
+<section id="cover" class="slide cover">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>OPTIBUS / DATA OPERATIONS</div>
+    <span class="slide-number">01 / 16</span>
+  </div>
+  <div class="cover-eyebrow">FY26 Work Plan</div>
+  <h1>From Chaos to Clarity,<br/><em>Chapter Two.</em></h1>
+  <p class="lede">Self-service reporting at Optibus. Function-by-function. Built on Snowflake, delivered through ThoughtSpot and the Optibus Intelligence Engine.</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="label">Owner</div>
+      <div class="val">Barak Ben Kimhy<br/>Head of Data Operations</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Team</div>
+      <div class="val">Barak &amp; Bosmat</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Audience</div>
+      <div class="val">C-level, team leads, users</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Timeframe</div>
+      <div class="val">FY26 Q2 to Q4</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 CONTEXT ============ -->
+<section id="context" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>01 / CONTEXT</div>
+    <span class="slide-number">02 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">Where we are</span>Last September we promised clarity.<br/>Now we scale it.</h2>
+
+  <div class="grid-4" style="margin-top: 24px;">
+    <div class="card indigo">
+      <div class="stat-big">200+</div>
+      <div class="stat-label">Tables in Snowflake</div>
+    </div>
+    <div class="card royal">
+      <div class="stat-big">12</div>
+      <div class="stat-label">Business units served</div>
+    </div>
+    <div class="card blue">
+      <div class="stat-big">20+</div>
+      <div class="stat-label">Certified dashboards</div>
+    </div>
+    <div class="card magenta">
+      <div class="stat-big">2</div>
+      <div class="stat-label">People on the team</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+    <div>
+      <h4>What changed since September</h4>
+      <p style="font-size: 14px;">Reliability from 30% to 80%. Rocketlane and Intercom live in Snowflake. Jira changelog playbook validated. Statuspage ingested. Gong coming in Q2.</p>
+    </div>
+    <div>
+      <h4>What didn't change</h4>
+      <p style="font-size: 14px;">Most reporting still happens in Slack DMs. Salesforce vs NetSuite still drifts. Tableau is still alive. We are still two people.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 PRINCIPLES ============ -->
+<section id="principles" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>02 / OPERATING PRINCIPLES</div>
+    <span class="slide-number">03 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">How we build</span>Seven rules, non-negotiable.</h2>
+
+  <div class="grid-2" style="margin-top: 24px;">
+    <div>
+      <div class="principle-compact">
+        <div class="num">01</div>
+        <h4>ELT, not ETL</h4>
+        <p>Rivery lands raw, Snowflake transforms.</p>
+      </div>
+      <div class="principle-compact">
+        <div class="num">02</div>
+        <h4>Centralized transforms, thin BI layer</h4>
+        <p>Logic in Snowflake views. ThoughtSpot stays thin.</p>
+      </div>
+      <div class="principle-compact">
+        <div class="num">03</div>
+        <h4>One definition per metric</h4>
+        <p>One formula, one source, one owner.</p>
+      </div>
+      <div class="principle-compact">
+        <div class="num">04</div>
+        <h4>Monitoring is first-class</h4>
+        <p>We notice before users do, or trust evaporates.</p>
+      </div>
+    </div>
+    <div>
+      <div class="principle-compact">
+        <div class="num">05</div>
+        <h4>Batch over streaming</h4>
+        <p>Real-time is rarely the real requirement.</p>
+      </div>
+      <div class="principle-compact">
+        <div class="num">06</div>
+        <h4>Automation before headcount</h4>
+        <p>Two people scale only through certified models.</p>
+      </div>
+      <div class="principle-compact">
+        <div class="num">07</div>
+        <h4>Data quality is everyone's job</h4>
+        <p>The last mile is cultural. Tell us when something's off.</p>
+      </div>
+      <div style="margin-top: 30px; padding: 18px 20px; background: linear-gradient(90deg, rgba(39, 16, 102, 0.06), transparent); border-left: 3px solid var(--brand-indigo); border-radius: 0 4px 4px 0;">
+        <p style="font-size: 16px; color: var(--ink); font-weight: 500; margin: 0; font-style: italic;">Reliability beats cleverness.<br/>Explicit beats implicit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 METRICS TRUTH ============ -->
+<section id="metrics" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>03 / SINGLE SOURCE OF TRUTH</div>
+    <span class="slide-number">04 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">The metrics layer</span>Before self-service, metric alignment.</h2>
+
+  <div class="grid-2-wide" style="margin-top: 24px;">
+    <div>
+      <h4>Source system ownership</h4>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink); width: 130px;">Salesforce</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Bookings, pipeline, ACV, new logos</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">NetSuite</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Live ARR, revenue, margin, delinquency</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Bob</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">FTE count, ARR/FTE</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Rocketlane</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Go-Live dates, project health</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Jira</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Tickets, bugs, workload</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Gong</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Call activity, sentiment</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Mixpanel</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Product usage, adoption</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px 0; font-weight: 600; color: var(--ink);">Intercom</td>
+          <td style="padding: 10px 0; color: var(--ink-body);">Support conversations, CSAT</td>
+        </tr>
+      </table>
+    </div>
+    <div>
+      <h4>Metrics dictionary (excerpt)</h4>
+      <div class="card indigo">
+        <p style="font-size: 13px; margin-bottom: 12px;"><strong>Live ARR</strong> — NetSuite, sum of <code>ARR__C</code> for active contracts.</p>
+        <p style="font-size: 13px; margin-bottom: 12px;"><strong>NRR</strong> — ((Start + Expansion − Churn) / Start) × 100.</p>
+        <p style="font-size: 13px; margin-bottom: 12px;"><strong>GRR</strong> — ((Start − Churn) / Start) × 100. Expansions zeroed.</p>
+        <p style="font-size: 13px; margin-bottom: 12px;"><strong>ACV</strong> — Salesforce, avg new-business closed-won.</p>
+        <p style="font-size: 13px; margin-bottom: 0;"><strong>CAC</strong> — NetSuite S&amp;M / Salesforce new logos.</p>
+      </div>
+      <p style="font-size: 12px; margin-top: 14px; color: var(--ink-muted);">Full dictionary → Confluence page. Versioned. Owned.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 SALES & REVOPS ============ -->
+<section id="revops" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">05 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">01</div></div>
+    <div class="function-title">
+      <span class="section-tag">Sales &amp; Revenue Operations</span>
+      <h2>Pipeline, forecast, hygiene.</h2>
+      <p>CRO, Stuart, Kate, Melanie, Adam, sales leads.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Executive Liveboard</strong> replaces Tableau Activity &amp; Hygiene</li>
+        <li><strong>Gong × Salesforce</strong> joined view at account level</li>
+        <li><strong>Commissions visibility</strong> via NetSuite→SF sync</li>
+        <li><strong>Partnered pricing tracker</strong> for Adam's top-40 deals</li>
+        <li><strong>Hygiene score</strong> owned by RevOps, not DataOps</li>
+        <li><strong>Deal Hub approval SLA</strong> tracked end-to-end</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>ThoughtSpot Liveboard preview</h4>
+      <div class="ts-mockup">
+        <div class="ts-header">
+          <div class="ts-title">
+            <div class="check">✓</div>
+            <div class="name">Sales Activity &amp; Hygiene</div>
+            <span class="star">★</span>
+          </div>
+        </div>
+        <div class="ts-chips">
+          <div class="ts-chip">Close Date <b>FY26 Q2</b></div>
+          <div class="ts-chip">Region <b>(Select)</b></div>
+          <div class="ts-chip">Stage <b>!= Closed Lost</b></div>
+          <div class="ts-chip">Owner <b>(Select)</b></div>
+        </div>
+        <div class="ts-kpi-row" style="margin-bottom: 10px;">
+          <div class="ts-kpi">
+            <div class="lbl">Pipeline</div>
+            <div class="val">$18.4M</div>
+            <div class="delta">↑ 12% QoQ</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Coverage</div>
+            <div class="val">3.2×</div>
+            <div class="delta">Target 3.0×</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Hygiene Score</div>
+            <div class="val">74%</div>
+            <div class="delta" style="color: var(--brand-orange);">↓ 4 pts</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Avg Cycle</div>
+            <div class="val">42d</div>
+            <div class="delta">on target</div>
+          </div>
+        </div>
+        <div class="ts-tiles">
+          <div class="ts-tile">
+            <div class="tile-title">Pipeline by Forecast Category</div>
+            <div class="bars">
+              <div class="bar-group">
+                <div class="total">$5.2M</div>
+                <div class="bar-stack" style="height: 70px;">
+                  <div style="background: var(--brand-indigo); height: 30%;">Commit</div>
+                  <div style="background: var(--brand-royal); height: 40%;">Best Case</div>
+                  <div style="background: var(--brand-sky); height: 30%;">Pipeline</div>
+                </div>
+                <div class="label">AMER</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">$7.8M</div>
+                <div class="bar-stack" style="height: 88px;">
+                  <div style="background: var(--brand-indigo); height: 28%;">Commit</div>
+                  <div style="background: var(--brand-royal); height: 35%;">Best</div>
+                  <div style="background: var(--brand-sky); height: 37%;">Pipe</div>
+                </div>
+                <div class="label">EMEA</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">$5.4M</div>
+                <div class="bar-stack" style="height: 72px;">
+                  <div style="background: var(--brand-indigo); height: 32%;">Commit</div>
+                  <div style="background: var(--brand-royal); height: 38%;">Best</div>
+                  <div style="background: var(--brand-sky); height: 30%;">Pipe</div>
+                </div>
+                <div class="label">APAC</div>
+              </div>
+            </div>
+          </div>
+          <div class="ts-tile">
+            <div class="tile-title">Rep Hygiene Breakdown</div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-top: 6px;">
+              <div style="position: relative; width: 90px; height: 90px;">
+                <div class="donut"></div>
+                <div class="donut-center">74%<small>score</small></div>
+              </div>
+              <div class="legend">
+                <div class="item"><div class="dot" style="background: var(--brand-indigo);"></div>Clean (60%)</div>
+                <div class="item"><div class="dot" style="background: var(--brand-royal);"></div>Missing date (20%)</div>
+                <div class="item"><div class="dot" style="background: var(--brand-magenta);"></div>Stale step (20%)</div>
+              </div>
+            </div>
+            <div class="tile-sub">Drill → per rep view</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 FINANCE ============ -->
+<section id="finance" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">06 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">02</div></div>
+    <div class="function-title">
+      <span class="section-tag">Finance</span>
+      <h2>ARR, recognition, AR, margin.</h2>
+      <p>CFO Rotem, Amos, Rom, finance team.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Finance Cycle Tracker</strong> with Amos &amp; Rom</li>
+        <li><strong>New AR view</strong> fixes debooking/DNR math</li>
+        <li><strong>AR aging</strong> as a first-class table, not a spreadsheet</li>
+        <li><strong>Cohort NRR/GRR</strong> via NetSuite snapshots</li>
+        <li><strong>ARR owned by NetSuite</strong>, not Salesforce</li>
+        <li><strong>Dictionary → Confluence</strong> versioned page</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Optibus Intelligence Engine — Finance Agent</h4>
+      <div class="oie-mockup">
+        <div class="oie-logo">optibus</div>
+        <div class="oie-greeting">Good morning, Rotem</div>
+        <div class="oie-welcome">Welcome to Optibus Intelligence Engine</div>
+        <div class="oie-input">
+          <div class="placeholder">Ask a question or use / to explore skills</div>
+          <div class="controls">
+            <div class="oie-agent-chip">✦ Finance Agent</div>
+            <div class="oie-thinking">Extended thinking</div>
+          </div>
+        </div>
+        <div class="oie-suggestions">
+          <div class="oie-suggest">What was Live ARR at end of last month?</div>
+          <div class="oie-suggest">Show customers with AR aging over 60 days</div>
+          <div class="oie-suggest">Break down Q1 NRR by region and segment</div>
+          <div class="oie-suggest">Which debookings posted in the last cycle?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 CUSTOMER SUCCESS ============ -->
+<section id="cs" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">07 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">03</div></div>
+    <div class="function-title">
+      <span class="section-tag">Customer Success &amp; PS</span>
+      <h2>Implementation, health, renewal.</h2>
+      <p>Global CS leadership, team leads, SAs, CSMs.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Rocketlane portfolio</strong> via Secure Data Share</li>
+        <li><strong>Customer Health Score</strong> 4-signal composite</li>
+        <li><strong>Go-Live tracker</strong> unifies Jira + Rocketlane</li>
+        <li><strong>Driver App penetration</strong> migrated to Model</li>
+        <li><strong>Renewal risk</strong> flagged 90 days out</li>
+        <li><strong>CSM workload</strong> visible to team leads</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>ThoughtSpot — Customer Health Liveboard</h4>
+      <div class="ts-mockup">
+        <div class="ts-header">
+          <div class="ts-title">
+            <div class="check">✓</div>
+            <div class="name">Customer Health Monitor</div>
+            <span class="star">★</span>
+          </div>
+        </div>
+        <div class="ts-chips">
+          <div class="ts-chip">Region <b>(Select)</b></div>
+          <div class="ts-chip">Renewal Window <b>Next 180d</b></div>
+          <div class="ts-chip">CSM <b>(Select)</b></div>
+          <div class="ts-chip">Health <b>Red, Yellow</b></div>
+        </div>
+        <div class="ts-kpi-row" style="margin-bottom: 10px;">
+          <div class="ts-kpi">
+            <div class="lbl">At-risk ARR</div>
+            <div class="val">$4.2M</div>
+            <div class="delta" style="color: var(--brand-magenta);">↑ 8% MoM</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Green Accounts</div>
+            <div class="val">68%</div>
+            <div class="delta">target 75%</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Avg Go-Live</div>
+            <div class="val">94d</div>
+            <div class="delta">↓ 6d</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">NPS Response</div>
+            <div class="val">+42</div>
+            <div class="delta">on target</div>
+          </div>
+        </div>
+        <div class="ts-tiles">
+          <div class="ts-tile">
+            <div class="tile-title">Health Score Trend</div>
+            <div class="bars">
+              <div class="bar-group">
+                <div class="total">31</div>
+                <div class="bar-stack" style="height: 85px;">
+                  <div style="background: var(--brand-indigo); height: 65%;">21</div>
+                  <div style="background: var(--brand-royal); height: 20%;">6</div>
+                  <div style="background: var(--brand-magenta); height: 15%;">4</div>
+                </div>
+                <div class="label">Jan</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">34</div>
+                <div class="bar-stack" style="height: 90px;">
+                  <div style="background: var(--brand-indigo); height: 60%;">21</div>
+                  <div style="background: var(--brand-royal); height: 22%;">7</div>
+                  <div style="background: var(--brand-magenta); height: 18%;">6</div>
+                </div>
+                <div class="label">Feb</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">36</div>
+                <div class="bar-stack" style="height: 95px;">
+                  <div style="background: var(--brand-indigo); height: 56%;">20</div>
+                  <div style="background: var(--brand-royal); height: 25%;">9</div>
+                  <div style="background: var(--brand-magenta); height: 19%;">7</div>
+                </div>
+                <div class="label">Mar</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 9px;">
+              <span style="color: var(--brand-indigo); font-weight: 600;">● Green</span>
+              <span style="color: var(--brand-royal); font-weight: 600;">● Yellow</span>
+              <span style="color: var(--brand-magenta); font-weight: 600;">● Red</span>
+            </div>
+          </div>
+          <div class="ts-tile">
+            <div class="tile-title">Signal Composition</div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-top: 6px;">
+              <div style="position: relative; width: 90px; height: 90px;">
+                <div class="donut" style="background: conic-gradient(var(--brand-indigo) 0 35%, var(--brand-royal) 35% 60%, var(--brand-blue) 60% 82%, var(--brand-magenta) 82% 100%);"></div>
+                <div class="donut-center">68%<small>green</small></div>
+              </div>
+              <div class="legend">
+                <div class="item"><div class="dot" style="background: var(--brand-indigo);"></div>Usage (35%)</div>
+                <div class="item"><div class="dot" style="background: var(--brand-royal);"></div>Tickets (25%)</div>
+                <div class="item"><div class="dot" style="background: var(--brand-blue);"></div>Payment (22%)</div>
+                <div class="item"><div class="dot" style="background: var(--brand-magenta);"></div>Sentiment (18%)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 SUPPORT ============ -->
+<section id="support" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">08 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">04</div></div>
+    <div class="function-title">
+      <span class="section-tag">Support</span>
+      <h2>Case load, SLA, stability.</h2>
+      <p>Head of Support, team leads, Mo's global team.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Command Center</strong> rebuilds Sahar's dashboard</li>
+        <li><strong>Intercom + SF + Jira</strong> unified on customer</li>
+        <li><strong>Statuspage API</strong> as data source, already live</li>
+        <li><strong>SLA</strong> defined once, used everywhere</li>
+        <li><strong>Escalation context</strong> last call + payment status</li>
+        <li><strong>Support Agent</strong> via Snowflake Intelligence</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Optibus Intelligence Engine — Support Agent</h4>
+      <div class="oie-mockup">
+        <div class="oie-logo">optibus</div>
+        <div class="oie-greeting">Good morning, Mo</div>
+        <div class="oie-welcome">Welcome to Optibus Intelligence Engine</div>
+        <div class="oie-input">
+          <div class="placeholder">Ask a question or use / to explore skills</div>
+          <div class="controls">
+            <div class="oie-agent-chip">✦ Support Agent</div>
+            <div class="oie-thinking">Extended thinking</div>
+          </div>
+        </div>
+        <div class="oie-suggestions">
+          <div class="oie-suggest">Show every touchpoint for customer X last 90 days</div>
+          <div class="oie-suggest">Which Sev-1 cases breached SLA this month?</div>
+          <div class="oie-suggest">Correlate ticket spike with last Statuspage incident</div>
+          <div class="oie-suggest">Top 5 customers by case volume this quarter</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 PRODUCT ============ -->
+<section id="product" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">09 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">05</div></div>
+    <div class="function-title">
+      <span class="section-tag">Product &amp; Product Marketing</span>
+      <h2>Adoption, penetration, monetization.</h2>
+      <p>CPO, PMs, product marketing, Aurelia's team.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Feature penetration</strong> self-serve for every PM</li>
+        <li><strong>Product-level ARR</strong> unlocked post OLI refactor</li>
+        <li><strong>Launch board</strong> standardized before/after</li>
+        <li><strong>Adoption tied to NRR</strong>, not click counts</li>
+        <li><strong>Driver App template</strong> extends to all products</li>
+        <li><strong>Mixpanel joined to SF</strong> at account level</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>ThoughtSpot — Feature Penetration Liveboard</h4>
+      <div class="ts-mockup">
+        <div class="ts-header">
+          <div class="ts-title">
+            <div class="check">✓</div>
+            <div class="name">Product Feature Penetration</div>
+            <span class="star">★</span>
+          </div>
+        </div>
+        <div class="ts-chips">
+          <div class="ts-chip">Product <b>Driver App</b></div>
+          <div class="ts-chip">Region <b>AMER</b></div>
+          <div class="ts-chip">Customer Phase <b>Live</b></div>
+          <div class="ts-chip">Period <b>Last 90d</b></div>
+        </div>
+        <div class="ts-kpi-row" style="margin-bottom: 10px;">
+          <div class="ts-kpi">
+            <div class="lbl">Accounts Using</div>
+            <div class="val">47</div>
+            <div class="delta">↑ 6 QoQ</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">Penetration</div>
+            <div class="val">62%</div>
+            <div class="delta">of Ops live</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">NRR (users)</div>
+            <div class="val">118%</div>
+            <div class="delta" style="color: var(--brand-royal);">vs 104% non</div>
+          </div>
+          <div class="ts-kpi">
+            <div class="lbl">WAU</div>
+            <div class="val">8.2k</div>
+            <div class="delta">↑ 11%</div>
+          </div>
+        </div>
+        <div class="ts-tiles">
+          <div class="ts-tile">
+            <div class="tile-title">Adoption Curve by Cohort</div>
+            <div class="bars">
+              <div class="bar-group">
+                <div class="total">12</div>
+                <div class="bar-stack" style="height: 50px;"><div style="background: var(--brand-indigo); height: 100%;">12</div></div>
+                <div class="label">Q1'25</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">18</div>
+                <div class="bar-stack" style="height: 65px;"><div style="background: var(--brand-royal); height: 100%;">18</div></div>
+                <div class="label">Q2'25</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">26</div>
+                <div class="bar-stack" style="height: 78px;"><div style="background: var(--brand-blue); height: 100%;">26</div></div>
+                <div class="label">Q3'25</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">38</div>
+                <div class="bar-stack" style="height: 90px;"><div style="background: var(--brand-sky); height: 100%;">38</div></div>
+                <div class="label">Q4'25</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">47</div>
+                <div class="bar-stack" style="height: 100px;"><div style="background: var(--brand-magenta); height: 100%;">47</div></div>
+                <div class="label">Q1'26</div>
+              </div>
+            </div>
+          </div>
+          <div class="ts-tile">
+            <div class="tile-title">Ops+Driver vs Ops-only NRR</div>
+            <div class="bars" style="height: 100px;">
+              <div class="bar-group">
+                <div class="total">118%</div>
+                <div class="bar-stack" style="height: 90px;"><div style="background: var(--brand-indigo); height: 100%;">118</div></div>
+                <div class="label">+ Driver App</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">104%</div>
+                <div class="bar-stack" style="height: 72px;"><div style="background: var(--brand-royal); height: 100%;">104</div></div>
+                <div class="label">Ops only</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">+14 pts</div>
+                <div class="bar-stack" style="height: 30px;"><div style="background: var(--brand-magenta); height: 100%;">Δ</div></div>
+                <div class="label">Delta</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 R&D ============ -->
+<section id="rd" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>04 / FUNCTION DEEP-DIVE</div>
+    <span class="slide-number">10 / 16</span>
+  </div>
+
+  <div class="function-hero">
+    <div class="function-marker"><div class="num">06</div></div>
+    <div class="function-title">
+      <span class="section-tag">R&amp;D</span>
+      <h2>Delivery velocity &amp; quality.</h2>
+      <p>VP R&amp;D, engineering managers, R&amp;D Ops Neta, QA.</p>
+    </div>
+  </div>
+
+  <div class="grid-2-wide" style="gap: 44px;">
+    <div>
+      <h4>Action items</h4>
+      <ul class="actions">
+        <li><strong>Jira playbook</strong> replicated across all boards</li>
+        <li><strong>Bug impact view</strong> joins Jira + Intercom + SF</li>
+        <li><strong>Team dashboards</strong> handed to managers</li>
+        <li><strong>R&amp;D Ops template</strong> Neta's model, forked</li>
+        <li><strong>Status as events</strong> via LATERAL FLATTEN</li>
+        <li><strong>Velocity vs quality</strong> on one board</li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>ThoughtSpot — R&amp;D Ops Monitor (Neta's template)</h4>
+      <div class="ts-mockup">
+        <div class="ts-header">
+          <div class="ts-title">
+            <div class="check">✓</div>
+            <div class="name">R&amp;D Ops Monitor Board</div>
+            <span class="star">★</span>
+          </div>
+        </div>
+        <div class="ts-chips">
+          <div class="ts-chip">Created <b>Last 90d</b></div>
+          <div class="ts-chip">Status <b>(Select)</b></div>
+          <div class="ts-chip">Team <b>(Select)</b></div>
+          <div class="ts-chip">Priority <b>(Select)</b></div>
+        </div>
+        <div class="ts-tiles">
+          <div class="ts-tile">
+            <div class="tile-title">Tickets Trend</div>
+            <div class="bars">
+              <div class="bar-group">
+                <div class="total">31</div>
+                <div class="bar-stack" style="height: 85px;">
+                  <div style="background: var(--brand-sky); height: 85%;">27</div>
+                  <div style="background: var(--brand-royal); height: 8%;">3</div>
+                  <div style="background: var(--brand-magenta); height: 7%;">1</div>
+                </div>
+                <div class="label">Jan</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">17</div>
+                <div class="bar-stack" style="height: 55px;">
+                  <div style="background: var(--brand-sky); height: 35%;">6</div>
+                  <div style="background: var(--brand-royal); height: 35%;">6</div>
+                  <div style="background: var(--brand-magenta); height: 30%;">5</div>
+                </div>
+                <div class="label">Feb</div>
+              </div>
+              <div class="bar-group">
+                <div class="total">30</div>
+                <div class="bar-stack" style="height: 82px;">
+                  <div style="background: var(--brand-sky); height: 30%;">9</div>
+                  <div style="background: var(--brand-royal); height: 30%;">9</div>
+                  <div style="background: var(--brand-magenta); height: 40%;">12</div>
+                </div>
+                <div class="label">Mar</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 8px; font-size: 9px;">
+              <span style="color: var(--brand-sky); font-weight: 600;">● Done</span>
+              <span style="color: var(--brand-royal); font-weight: 600;">● In Progress</span>
+              <span style="color: var(--brand-magenta); font-weight: 600;">● To Do</span>
+            </div>
+          </div>
+          <div class="ts-tile">
+            <div class="tile-title">Cycle Time % of Estimate</div>
+            <div style="padding: 20px 6px 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                <span style="font-size: 10px; color: var(--ink-muted);">Jan</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--brand-indigo);">89.1%</span>
+              </div>
+              <div style="height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 12px; position: relative; overflow: hidden;">
+                <div style="width: 89%; height: 100%; background: var(--brand-indigo);"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                <span style="font-size: 10px; color: var(--ink-muted);">Feb</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--brand-royal);">67.4%</span>
+              </div>
+              <div style="height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 12px; position: relative; overflow: hidden;">
+                <div style="width: 67%; height: 100%; background: var(--brand-royal);"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                <span style="font-size: 10px; color: var(--ink-muted);">Mar</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--brand-magenta);">56.8%</span>
+              </div>
+              <div style="height: 6px; background: var(--line); border-radius: 3px; position: relative; overflow: hidden;">
+                <div style="width: 57%; height: 100%; background: var(--brand-magenta);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 AI AGENTS ============ -->
+<section id="agents" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>05 / AI LAYER</div>
+    <span class="slide-number">11 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">Optibus Intelligence Engine + Spotter</span>The self-service layer is AI, not SQL.</h2>
+  <p class="lede" style="margin-bottom: 32px;">Two surfaces, two audiences. Spotter on Models for the business. Snowflake Intelligence agents for power users and cross-domain exploration.</p>
+
+  <div class="grid-3" style="margin-bottom: 32px;">
+    <div class="agent-card">
+      <div class="agent-name">01 / SALES AGENT</div>
+      <h4>Revenue &amp; pipeline Q&amp;A</h4>
+      <p>Salesforce + NetSuite semantic views. Forecast category aware. Knows about AR and delinquency.</p>
+    </div>
+    <div class="agent-card">
+      <div class="agent-name">02 / SUPPORT AGENT</div>
+      <h4>Cross-channel case exploration</h4>
+      <p>Joins SF cases, Intercom, Jira. Skip the four-tab investigation. In flight with Mo.</p>
+    </div>
+    <div class="agent-card">
+      <div class="agent-name">03 / CS AGENT</div>
+      <h4>Account health context</h4>
+      <p>Health score + Rocketlane status + Gong sentiment + usage. One ask, four signals.</p>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap: 40px;">
+    <div>
+      <h4>Spotter (business users)</h4>
+      <ul class="actions" style="grid-template-columns: 1fr;">
+        <li><strong>Coaching hierarchy</strong> NLI > References > Terms > Synonyms</li>
+        <li><strong>Models only</strong> Worksheets deprecated in 10.12</li>
+        <li><strong>Column descriptions</strong> highest-leverage hour spent</li>
+        <li><strong>Governed</strong> queries go through Models, not raw tables</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Snowflake Intelligence (power users)</h4>
+      <ul class="actions" style="grid-template-columns: 1fr;">
+        <li><strong>Cortex Agents</strong> cross-Model questions Spotter can't do</li>
+        <li><strong>SYSTEM$EXECUTE_SQL</strong> for ad-hoc with LLM help</li>
+        <li><strong>Shared brain</strong> agents share semantic context</li>
+        <li><strong>RBAC preserved</strong> agents only see what the user can</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 ENABLEMENT ============ -->
+<section id="enablement" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>06 / ENABLEMENT</div>
+    <span class="slide-number">12 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">Adoption is the plan</span>Three audiences, three motions.</h2>
+
+  <div style="margin-top: 30px;">
+    <div class="tier">
+      <div class="tier-tag c">C<small>Level</small></div>
+      <div>
+        <h3>Sponsorship, not skill</h3>
+        <p>Build their Liveboard with them. Make it the board they cite in their own meetings.</p>
+      </div>
+      <div class="meta">
+        <strong>Motion:</strong> One 30-min session. Pre-built board. 60-day follow-up.<br/>
+        <span style="margin-top: 6px; display: inline-block;"><span class="badge">Owner</span> Barak</span>
+      </div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-tag tl">TL<small>Team Leads</small></div>
+      <div>
+        <h3>The actual leverage point</h3>
+        <p>One Liveboard per team, owned by the lead. This is where two-person DataOps finally scales.</p>
+      </div>
+      <div class="meta">
+        <strong>Motion:</strong> Cohort training by function. 2×90 min. 30-day commit.<br/>
+        <span style="margin-top: 6px; display: inline-block;"><span class="badge blue">Owner</span> Barak + Bosmat</span>
+      </div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-tag eu">EU<small>End Users</small></div>
+      <div>
+        <h3>Self-paced with humans available</h3>
+        <p>Short Loom videos. #thoughtspot Slack channel. Champions program, 1-2 per department.</p>
+      </div>
+      <div class="meta">
+        <strong>Motion:</strong> 5 Looms under 5 min. Monthly Champions call.<br/>
+        <span style="margin-top: 6px; display: inline-block;"><span class="badge magenta">Owner</span> Bosmat</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13 TIMELINE ============ -->
+<section id="timeline" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>07 / TIMELINE</div>
+    <span class="slide-number">13 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">90-day kickoff + the rest of FY26</span>Sequenced, not simultaneous.</h2>
+  <p class="lede">Foundation before self-service. Self-service before agents. Skip steps and trust erodes.</p>
+
+  <div class="timeline">
+    <div class="timeline-col">
+      <div class="week">WEEKS 1-3</div>
+      <h4>Foundation lock</h4>
+      <ul>
+        <li>Source audit all 8 systems</li>
+        <li>Metrics dictionary v1</li>
+        <li>DQ monitoring baseline</li>
+        <li>Rocketlane share live</li>
+        <li>ThoughtSpot SSO fixed</li>
+      </ul>
+    </div>
+    <div class="timeline-col">
+      <div class="week">WEEKS 3-6</div>
+      <h4>Exec Liveboards</h4>
+      <ul>
+        <li>CRO board</li>
+        <li>CFO close cycle</li>
+        <li>CS leadership</li>
+        <li>Tableau top-5 → Models</li>
+        <li>Spotter coaching v1</li>
+      </ul>
+    </div>
+    <div class="timeline-col">
+      <div class="week">WEEKS 5-8</div>
+      <h4>Team lead cohorts</h4>
+      <ul>
+        <li>RevOps</li>
+        <li>CS</li>
+        <li>Finance</li>
+        <li>Support</li>
+        <li>1 Liveboard each</li>
+      </ul>
+    </div>
+    <div class="timeline-col">
+      <div class="week">WEEKS 7-12</div>
+      <h4>Broad rollout</h4>
+      <ul>
+        <li>Champions launched</li>
+        <li>Loom library</li>
+        <li>#thoughtspot Slack</li>
+        <li>Office hours weekly</li>
+        <li>Gong in ThoughtSpot</li>
+      </ul>
+    </div>
+    <div class="timeline-col">
+      <div class="week">Q3 FY26</div>
+      <h4>AI layer</h4>
+      <ul>
+        <li>Support agent GA</li>
+        <li>Sales agent pilot</li>
+        <li>CS agent pilot</li>
+        <li>Shared context</li>
+        <li>Tableau sunset plan</li>
+      </ul>
+    </div>
+    <div class="timeline-col">
+      <div class="week">Q4 FY26</div>
+      <h4>Govern + scale</h4>
+      <ul>
+        <li>Tableau sunset</li>
+        <li>Monthly metric review</li>
+        <li>Quarterly audit</li>
+        <li>Spotter ≥ 80%</li>
+        <li>Product ARR live</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14 KPIs ============ -->
+<section id="kpis" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>08 / SUCCESS METRICS</div>
+    <span class="slide-number">14 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">How we know this worked</span>Measure this program the way we measure everything else.</h2>
+
+  <div class="kpi-dash">
+    <div class="kpi-tile">
+      <div class="kpi-label">Weekly active users</div>
+      <div class="kpi-value good">70%</div>
+      <div class="kpi-sub">Of eligible, by end of Q3</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Saved Answers / week</div>
+      <div class="kpi-value">↑</div>
+      <div class="kpi-sub">Actual self-service signal</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Spotter success rate</div>
+      <div class="kpi-value warn">≥80%</div>
+      <div class="kpi-sub">Queries returning useful result</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Tableau usage</div>
+      <div class="kpi-value good">→ 0</div>
+      <div class="kpi-sub">By end of Q4</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">"Pull this for me" asks</div>
+      <div class="kpi-value good">↓</div>
+      <div class="kpi-sub">Slack DMs to DataOps</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Time to answer</div>
+      <div class="kpi-value good">↓</div>
+      <div class="kpi-sub">Hours/days → minutes</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Certified Liveboards</div>
+      <div class="kpi-value">↑</div>
+      <div class="kpi-sub">Owned by team leads</div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">BDU burn vs plan</div>
+      <div class="kpi-value">on track</div>
+      <div class="kpi-sub">Rivery consumption</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15 RISKS ============ -->
+<section id="risks" class="slide">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>09 / RISKS</div>
+    <span class="slide-number">15 / 16</span>
+  </div>
+
+  <h2><span class="section-tag">What can go wrong</span>Honest, not defensive.</h2>
+
+  <div class="grid-2" style="margin-top: 28px;">
+    <div>
+      <div class="risk-card orange">
+        <h4>C-level sponsorship goes nominal</h4>
+        <p class="risk">Signed off, not used. Exports return to exec meetings.</p>
+        <p class="mit"><strong>Mitigation:</strong> Board built with, not for. Escalate at 60 days.</p>
+      </div>
+      <div class="risk-card orange">
+        <h4>Metrics reconciliation incomplete</h4>
+        <p class="risk">SF vs NetSuite drifts. Debooking math keeps breaking.</p>
+        <p class="mit"><strong>Mitigation:</strong> No broad rollout until top-5 metrics are aligned.</p>
+      </div>
+      <div class="risk-card orange">
+        <h4>Spotter underdelivers early</h4>
+        <p class="risk">Bad first result, users blame tool, drift back to Slack.</p>
+        <p class="mit"><strong>Mitigation:</strong> Launch per-team. Coaching pass per Model first.</p>
+      </div>
+    </div>
+    <div>
+      <div class="risk-card magenta">
+        <h4>Team capacity (two people, full stack)</h4>
+        <p class="risk">Foundation + content + enablement in parallel is not realistic.</p>
+        <p class="mit"><strong>Mitigation:</strong> Explicit trade-off with Stuart. Champions is the structural answer.</p>
+      </div>
+      <div class="risk-card magenta">
+        <h4>Source system instability</h4>
+        <p class="risk">SF changes, Rocketlane schema drift, Gong upgrades.</p>
+        <p class="mit"><strong>Mitigation:</strong> Freshness + row count alerts per source.</p>
+      </div>
+      <div class="risk-card magenta">
+        <h4>AI hype runs ahead of data quality</h4>
+        <p class="risk">Great demo, wrong answer in real use. Confidence collapses.</p>
+        <p class="mit"><strong>Mitigation:</strong> Agents on semantic views only. No raw ODS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 16 CLOSE ============ -->
+<section id="close" class="slide closing">
+  <div class="slide-header">
+    <div class="brand-mark"><span class="brand-dot"></span>10 / THE ASK</div>
+    <span class="slide-number">16 / 16</span>
+  </div>
+
+  <h1>Same thing Neta needed, this time from <span class="help">180 people at once.</span></h1>
+
+  <p class="lede" style="margin-top: 28px; margin-bottom: 30px; max-width: 760px;">
+    A seat at the table for every tool rollout. Honest data from the systems you own. A named metric owner per function. Sponsorship that goes deeper than a signed-off Liveboard.
+  </p>
+
+  <div class="grid-3" style="margin-top: 40px;">
+    <div>
+      <h4>From C-level</h4>
+      <p style="font-size: 13px;">Sponsor the Liveboard. Use the numbers in your own meetings. Escalate when a metric is wrong.</p>
+    </div>
+    <div>
+      <h4>From team leads</h4>
+      <p style="font-size: 13px;">Own one Liveboard within 30 days of cohort. Bring your team to office hours.</p>
+    </div>
+    <div>
+      <h4>From everyone</h4>
+      <p style="font-size: 13px;">Use ThoughtSpot before you Slack us. Report data issues. Fill the Salesforce field.</p>
+    </div>
+  </div>
+
+  <div style="margin-top: 50px; padding-top: 28px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <div style="font-size: 10px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px;">Ticket DataOps</div>
+      <div style="font-size: 22px; color: var(--brand-indigo); font-weight: 600; letter-spacing: -0.01em;">JSM → Data Operations</div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 10px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px;">Or just</div>
+      <div style="font-size: 22px; color: var(--ink); font-weight: 600; font-style: italic;">buy us coffee.</div>
+    </div>
+  </div>
+
+  <div class="brand-ribbon">
+    <span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span><span class="r5"></span><span class="r6"></span><span class="r7"></span>
+  </div>
+</section>
+
+<script>
+  const dots = document.querySelectorAll('.navrail a');
+  const slides = document.querySelectorAll('.slide');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        dots.forEach(d => d.classList.remove('active'));
+        const id = entry.target.id;
+        const active = document.querySelector(`.navrail a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+  slides.forEach(s => io.observe(s));
+</script>
+</body>
+</html>
